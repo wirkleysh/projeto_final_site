@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça o SMMEE, Sistema de Monitoramento de Microrrede de Energia Elétrica.">
-    <title>SMMEE - Sobre o Sistema</title>
+    <meta name="description" content="Conheça o SMMEE e sua proposta de monitoramento integrado de microrredes de energia.">
+    <title>SMMEE - Sobre a Empresa</title>
+    <script src="js/script.js"></script>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -34,14 +35,27 @@
             <span class="badge-sistema">Energia inteligente • Monitoramento integrado</span>
         </div>
 
-        <section class="card">
+        <section class="card sobre-sistema">
             <div class="card-topo">
-                <h2>Sobre o sistema</h2>
+                <h2>Energia mais inteligente, com tudo conectado</h2>
                 <svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Zm0 3.2 6 2.7V12c0 3.5-2.4 6.3-6 7.6-3.6-1.3-6-4.1-6-7.6V7.9l6-2.7Z"/></svg>
             </div>
-            <p>O SMMEE centraliza o acompanhamento de uma microrrede de energia elétrica em uma interface única.</p>
-            <p>Consulte indicadores de geração renovável, armazenamento em baterias e consumo, além da conexão com a rede elétrica.</p>
-            <a class="botao-acao" href="supervisorio.html">Acessar o supervisório</a>
+            <div class="sobre-sistema-conteudo">
+                <div class="sobre-sistema-texto">
+                    <p>O SMMEE — Sistema de Monitoramento de Microrrede de Energia Elétrica — reúne em uma só interface as informações essenciais para acompanhar o funcionamento de uma microrrede.</p>
+                    <p>Da geração renovável à energia armazenada em baterias, o sistema apresenta indicadores de produção, consumo e intercâmbio com a rede elétrica. Os gráficos históricos ajudam a observar variações e entender como cada parte contribui para o equilíbrio energético.</p>
+                    <p>Com dados recebidos em tempo real e uma navegação simples, o SMMEE transforma informações técnicas em uma visão clara da operação, apoiando o acompanhamento e decisões mais conscientes sobre o uso da energia.</p>
+                    <a class="botao-acao" href="supervisorio.html">Acessar o supervisório</a>
+                </div>
+                <figure class="imagem-microrrede">
+                    <img src="assets/microgrid-doe.jpg" alt="Painéis solares que integram uma microrrede em uma área rural">
+                    <figcaption>
+                        Microrrede com geração solar e armazenamento. Foto:
+                        <a href="https://commons.wikimedia.org/wiki/File:Bennett_000169_172466_517720_4578_(35949064464).jpg" target="_blank" rel="noopener noreferrer">Christine Bennett / U.S. Department of Energy</a>
+                        (domínio público).
+                    </figcaption>
+                </figure>
+            </div>
         </section>
 
         <div class="grid-kpi">
@@ -70,9 +84,8 @@
     </main>
 
     <footer class="barra-inferior">
-        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>© 2026 SMMEE - Supervisório de Microrredes</span>
         <span>Todos os direitos reservados</span>
     </footer>
-    <script src="js/script.js"></script>
 </body>
 </html>

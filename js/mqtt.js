@@ -43,6 +43,18 @@ const chartDefinitions = [
   { id: 'grafico-bateria', lines: [{ field: 'baterias.soc_pct', color: '--cor-grafico-1' }] },
 ];
 
+const CHART_WINDOW_MS = 24 * 60 * 60 * 1000;
+const CHART_SAMPLE_INTERVAL_MS = 60 * 1000;
+const CHART_MAX_SAMPLES = CHART_WINDOW_MS / CHART_SAMPLE_INTERVAL_MS + 1;
+const CHART_STORAGE_PREFIX = 'smmee.chartHistory.v1.';
+const CHART_FIELDS = [...new Set(chartDefinitions.flatMap(({ lines }) => lines.map(({ field }) => field)))];
+const chartTimeFormatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const chartDateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 const mqttValues = Object.fromEntries(Object.keys(metrics).map((field) => [field, null]));
 const lastAreaMessageAt = Object.fromEntries(gridAreas.map((area) => [area, 0]));
 const history = [];
@@ -61,6 +73,87 @@ function setMqttStatus(message, state) {
 
 function selectedGridLabel() {
   return gridSelector?.selectedOptions[0]?.textContent || `Microrrede ${activeGridId}`;
+}
+
+function chartHistoryStorageKey() {
+  return `${CHART_STORAGE_PREFIX}${activeGridId}`;
+}
+
+function pruneChartHistory(now) {
+  const oldestAllowedTimestamp = now - CHART_WINDOW_MS;
+  while (history.length > 0 && history[0].at < oldestAllowedTimestamp) {
+    history.shift();
+  }
+}
+
+function saveChartHistory() {
+  const savedHistory = history.map((sample) => ({
+    at: sample.at,
+    ...Object.fromEntries(CHART_FIELDS.map((field) => [field, sample[field]])),
+  }));
+
+  try {
+    localStorage.setItem(chartHistoryStorageKey(), JSON.stringify(savedHistory));
+  } catch (error) {
+    setMqttStatus('Falha ao salvar o histórico local', 'error');
+    console.error('Não foi possível salvar o histórico local dos gráficos:', error);
+  }
+}
+
+function restoreChartHistory() {
+  let serializedHistory;
+  try {
+    serializedHistory = localStorage.getItem(chartHistoryStorageKey());
+  } catch (error) {
+    setMqttStatus('Falha ao carregar o histórico local', 'error');
+    console.error('Não foi possível ler o histórico local dos gráficos:', error);
+    return;
+  }
+  if (serializedHistory === null) {
+    return;
+  }
+
+  let savedHistory;
+  try {
+    savedHistory = JSON.parse(serializedHistory);
+  } catch (error) {
+    setMqttStatus('Histórico local inválido', 'error');
+    console.error('Não foi possível interpretar o histórico local dos gráficos:', error);
+    return;
+  }
+  if (!Array.isArray(savedHistory)) {
+    const error = new TypeError('O histórico salvo precisa ser uma lista de amostras.');
+    setMqttStatus('Histórico local inválido', 'error');
+    console.error(error.message, error);
+    return;
+  }
+
+  const now = Date.now();
+  const oldestAllowedTimestamp = now - CHART_WINDOW_MS;
+  const validHistory = savedHistory.filter((sample) => (
+    sample !== null
+    && typeof sample === 'object'
+    && !Array.isArray(sample)
+    && Number.isFinite(sample.at)
+    && sample.at >= oldestAllowedTimestamp
+    && sample.at <= now
+    && CHART_FIELDS.every((field) => (
+      sample[field] === null
+      || (typeof sample[field] === 'number' && Number.isFinite(sample[field]))
+    ))
+  ));
+
+  if (validHistory.length !== savedHistory.length) {
+    console.warn('Amostras inválidas ou expiradas foram removidas do histórico salvo.');
+  }
+  validHistory.sort((first, second) => first.at - second.at);
+  history.push(...validHistory.slice(-CHART_MAX_SAMPLES));
+  pruneChartHistory(now);
+  lastSampleAt = history.length > 0 ? history[history.length - 1].at : 0;
+  if (history.length !== savedHistory.length) {
+    saveChartHistory();
+  }
+  renderCharts();
 }
 
 function formatTelemetryValue(value, config) {
@@ -112,7 +205,16 @@ function resetTelemetry() {
 
 function drawChart(canvas, lines) {
   const emptyMessage = canvas.parentElement.querySelector('.grafico-vazio');
-  const hasValues = lines.some((line) => history.some((sample) => Number.isFinite(sample[line.field])));
+  const now = Date.now();
+  const oldestAllowedTimestamp = now - CHART_WINDOW_MS;
+  const samples = history.filter((sample) => sample.at >= oldestAllowedTimestamp && sample.at <= now);
+  const oldestSampleAt = samples.length > 0 ? samples[0].at : now;
+  const visibleWindowMs = Math.min(
+    CHART_WINDOW_MS,
+    Math.max(CHART_SAMPLE_INTERVAL_MS, now - oldestSampleAt),
+  );
+  const sampleWindowStart = now - visibleWindowMs;
+  const hasValues = lines.some((line) => samples.some((sample) => Number.isFinite(sample[line.field])));
   canvas.hidden = !hasValues;
   emptyMessage.hidden = hasValues;
   if (!hasValues) {
@@ -139,7 +241,9 @@ function drawChart(canvas, lines) {
   const padding = { top: 12, right: 12, bottom: 24, left: 48 };
   const plotWidth = bounds.width - padding.left - padding.right;
   const plotHeight = bounds.height - padding.top - padding.bottom;
-  const samples = history.slice(-60);
+  const xForSample = (sample) => (
+    padding.left + ((sample.at - sampleWindowStart) / CHART_WINDOW_MS) * plotWidth
+  );
   const values = lines.flatMap((line) => samples
     .map((sample) => sample[line.field])
     .filter(Number.isFinite));
@@ -152,8 +256,9 @@ function drawChart(canvas, lines) {
   }
 
   const textColor = getComputedStyle(document.body).color;
-  const gridColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--cor-borda-suave').trim();
+  const rootStyle = getComputedStyle(document.documentElement);
+  const gridColor = rootStyle.getPropertyValue('--cor-borda-suave').trim();
+  const chartBackground = rootStyle.getPropertyValue('--cor-fundo-card').trim();
   context.font = '12px system-ui, sans-serif';
   context.textAlign = 'right';
   context.textBaseline = 'middle';
@@ -174,27 +279,35 @@ function drawChart(canvas, lines) {
   context.textAlign = 'left';
   context.textBaseline = 'bottom';
   context.fillStyle = textColor;
-  context.fillText('−2 min', padding.left, bounds.height - 2);
+  context.fillText(chartDateTimeFormatter.format(new Date(sampleWindowStart)), padding.left, bounds.height - 2);
+  context.textAlign = 'center';
+  context.fillText(
+    chartTimeFormatter.format(new Date(sampleWindowStart + CHART_WINDOW_MS / 2)),
+    padding.left + plotWidth / 2,
+    bounds.height - 2,
+  );
   context.textAlign = 'right';
-  context.fillText('agora', bounds.width - padding.right, bounds.height - 2);
+  context.fillText(chartDateTimeFormatter.format(new Date(now)), bounds.width - padding.right, bounds.height - 2);
 
   lines.forEach((line) => {
     const points = samples
-      .map((sample, index) => ({ index, value: sample[line.field] }))
+      .map((sample) => ({ sample, value: sample[line.field] }))
       .filter((point) => Number.isFinite(point.value));
     if (points.length === 0) {
       return;
     }
 
-    context.strokeStyle = getComputedStyle(document.documentElement)
+    const lineColor = getComputedStyle(document.documentElement)
       .getPropertyValue(line.color).trim();
-    context.fillStyle = context.strokeStyle;
+    context.strokeStyle = lineColor;
+    context.fillStyle = lineColor;
     context.lineWidth = 2;
     context.beginPath();
     points.forEach((point, index) => {
-      const x = padding.left + (samples.length < 2 ? 0 : (point.index / (samples.length - 1)) * plotWidth);
+      const x = xForSample(point.sample);
       const y = padding.top + ((maximum - point.value) / (maximum - minimum)) * plotHeight;
-      if (index === 0) {
+      const previousPoint = points[index - 1];
+      if (!previousPoint || point.sample.at - previousPoint.sample.at > CHART_SAMPLE_INTERVAL_MS * 2) {
         context.moveTo(x, y);
       } else {
         context.lineTo(x, y);
@@ -202,14 +315,22 @@ function drawChart(canvas, lines) {
     });
     context.stroke();
 
-    if (points.length === 1) {
-      const point = points[0];
-      const x = padding.left + (samples.length < 2 ? 0 : (point.index / (samples.length - 1)) * plotWidth);
+    context.strokeStyle = lineColor;
+    context.fillStyle = chartBackground;
+    context.lineWidth = 2;
+    const markerStride = Math.max(1, Math.ceil(points.length / 60));
+    points.forEach((point, index) => {
+      if (index % markerStride !== 0 && index !== points.length - 1) {
+        return;
+      }
+
+      const x = xForSample(point.sample);
       const y = padding.top + ((maximum - point.value) / (maximum - minimum)) * plotHeight;
       context.beginPath();
-      context.arc(x, y, 3, 0, Math.PI * 2);
+      context.arc(x, y, 3.5, 0, Math.PI * 2);
       context.fill();
-    }
+      context.stroke();
+    });
   });
 }
 
@@ -225,15 +346,17 @@ function renderCharts() {
 function captureChartSample() {
   const now = Date.now();
   const allAreasRecent = gridAreas.every((area) => now - lastAreaMessageAt[area] < 6000);
-  if (!allAreasRecent || now - lastSampleAt < 1000) {
+  if (!allAreasRecent || now - lastSampleAt < CHART_SAMPLE_INTERVAL_MS) {
     return;
   }
 
   history.push({ at: now, ...mqttValues });
-  if (history.length > 60) {
+  pruneChartHistory(now);
+  if (history.length > CHART_MAX_SAMPLES) {
     history.shift();
   }
   lastSampleAt = now;
+  saveChartHistory();
   renderCharts();
 }
 
@@ -312,6 +435,7 @@ function handleMqttMessage(topic, message) {
 
 function resetAndSubscribe(client) {
   resetTelemetry();
+  restoreChartHistory();
   if (client.connected) {
     subscribedTopics.forEach((topic) => {
       client.unsubscribe(topic, (error) => {
@@ -337,6 +461,9 @@ if (gridSelector) {
   }
 }
 
+restoreChartHistory();
+window.addEventListener('pagehide', saveChartHistory);
+
 if (typeof mqtt === 'undefined') {
   setMqttStatus('Biblioteca MQTT indisponível', 'error');
   console.error('Não foi possível carregar a biblioteca MQTT.js.');
@@ -351,7 +478,13 @@ if (typeof mqtt === 'undefined') {
     reconnectPeriod: 5000,
   });
 
+  let hasConnectedBefore = false;
   client.on('connect', () => {
+    if (hasConnectedBefore) {
+      resetTelemetry();
+      saveChartHistory();
+    }
+    hasConnectedBefore = true;
     subscribedTopics = [];
     subscribeToSelectedGrid(client);
   });
@@ -369,6 +502,7 @@ if (typeof mqtt === 'undefined') {
 
   if (gridSelector) {
     gridSelector.addEventListener('change', () => {
+      saveChartHistory();
       activeGridId = gridSelector.value;
       localStorage.setItem('smmee.microrrede', activeGridId);
       resetAndSubscribe(client);
