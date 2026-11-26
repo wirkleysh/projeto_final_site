@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça o SMMEE, Sistema de Monitoramento de Microrrede de Energia Elétrica.">
+    <title>SMMEE - Sobre o Sistema</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="logo-area">
+            <span class="status-dot"></span>
+            <span>SMMEE</span>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html" class="ativo">Empresa</a>
+            <a href="supervisorio.html">Supervisório</a>
+            <a href="geracao.html">Geração</a>
+            <a href="baterias.html">Baterias (BESS)</a>
+            <a href="consumo.html">Cargas & Rede</a>
+        </nav>
+        <button id="toggle-tema" class="btn-tema" aria-label="Ativar tema escuro">
+            <span id="icone-tema" class="icone-tema" aria-hidden="true"><svg class="icone-tema-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="icone-tema-noite" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/></svg></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="cabecalho-pagina">
+            <div>
+                <h1 id="t_1">SMMEE</h1>
+                <p class="subtitulo">Sistema de Monitoramento de Microrrede de Energia Elétrica</p>
+            </div>
+            <span class="badge-sistema">Energia inteligente • Monitoramento integrado</span>
+        </div>
+
+        <section class="card">
+            <div class="card-topo">
+                <h2>Sobre o sistema</h2>
+                <svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 3.8 8.6 9 10 5.2-1.4 9-5 9-10V6l-9-4Zm0 3.2 6 2.7V12c0 3.5-2.4 6.3-6 7.6-3.6-1.3-6-4.1-6-7.6V7.9l6-2.7Z"/></svg>
+            </div>
+            <p>O SMMEE centraliza o acompanhamento de uma microrrede de energia elétrica em uma interface única.</p>
+            <p>Consulte indicadores de geração renovável, armazenamento em baterias e consumo, além da conexão com a rede elétrica.</p>
+            <a class="botao-acao" href="supervisorio.html">Acessar o supervisório</a>
+        </section>
+
+        <div class="grid-kpi">
+            <div class="card">
+                <div class="card-topo">
+                    <span>Geração</span>
+                    <svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 13h6l-1 9 11-13h-6l1-7Z"/></svg>
+                </div>
+                <p class="detalhe">Acompanhamento de fontes renováveis.</p>
+            </div>
+            <div class="card">
+                <div class="card-topo">
+                    <span>Armazenamento</span>
+                    <svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2Zm-2 6v11h10V8H7Zm6 1-4 5h3l-1 3 4-5h-3l1-3Z"/></svg>
+                </div>
+                <p class="detalhe">Estado e parâmetros do sistema de baterias.</p>
+            </div>
+            <div class="card">
+                <div class="card-topo">
+                    <span>Consumo e rede</span>
+                    <svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM5 16h3V9H5zm5 0h3V4h-3zm5 0h3v-5h-3z"/></svg>
+                </div>
+                <p class="detalhe">Monitoramento das cargas e da conexão elétrica.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="barra-inferior">
+        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>Todos os direitos reservados</span>
+    </footer>
+    <script src="../js/script.js"></script>
+</body>
+</html>

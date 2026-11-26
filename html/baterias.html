@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMMEE - Banco de Baterias (BESS)</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="logo-area">
+            <span class="status-dot"></span>
+            <span>SMMEE</span>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html">Empresa</a>
+            <a href="supervisorio.html">Supervisório</a>
+            <a href="geracao.html">Geração</a>
+            <a href="baterias.html" class="ativo">Baterias (BESS)</a>
+            <a href="consumo.html">Cargas & Rede</a>
+        </nav>
+        <button id="toggle-tema" class="btn-tema" aria-label="Ativar tema escuro">
+            <span id="icone-tema" class="icone-tema" aria-hidden="true"><svg class="icone-tema-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="icone-tema-noite" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/></svg></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="cabecalho-pagina">
+            <div>
+                <h1 id="t_1">Sistema de Armazenamento (BESS)</h1>
+                <p class="subtitulo">Tecnologia LiFePO4 (Lítio-Ferro-Fosfato) • Capacidade Nominal: 120 kWh</p>
+            </div>
+            <div class="seletor-microrrede">
+                <label for="seletor-microrrede">Microrrede</label>
+                <select id="seletor-microrrede">
+                    <option value="01">Microrrede 01</option>
+                    <option value="02">Microrrede 02</option>
+                    <option value="03">Microrrede 03</option>
+                </select>
+            </div>
+            <span class="badge-sistema">BMS Status: —</span>
+            <span class="mqtt-status" role="status" aria-live="polite" data-status="connecting">Conectando ao broker MQTT…</span>
+        </div>
+
+        <div class="grid-kpi">
+            <div class="card">
+                <div class="card-topo"><span>Estado de Carga (SoC)</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2Zm-2 6v11h10V8H7Zm6 1-4 5h3l-1 3 4-5h-3l1-3Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="baterias.soc_pct">—</p>
+                <div class="barra-progresso-container">
+                    <div class="barra-progresso-fill" data-mqtt-progress="baterias.soc_pct" role="progressbar" aria-label="Estado de carga" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                </div>
+                <p class="detalhe">Valor atual recebido do BMS</p>
+            </div>
+
+            <div class="card">
+                <div class="card-topo"><span>Saúde das Células (SoH)</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.1-8 11-8 11Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="baterias.soh_pct">—</p>
+                <div class="barra-progresso-container">
+                    <div class="barra-progresso-fill" data-mqtt-progress="baterias.soh_pct" role="progressbar" aria-label="Saúde das células" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                </div>
+                <p class="detalhe">Estado de saúde informado pelo BMS</p>
+            </div>
+
+            <div class="card">
+                <div class="card-topo"><span>Capacidade Nominal</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2Zm-2 6v11h10V8H7Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="baterias.tensao_v">—</p>
+                <p class="detalhe">Corrente: <span data-mqtt-value="baterias.corrente_a">—</span> • Temperatura: <span data-mqtt-value="baterias.temperatura_c">—</span></p>
+            </div>
+        </div>
+
+        <section class="card">
+            <div class="card-topo"><h2>Diagnóstico Detalhado do BMS (Battery Management System)</h2><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3a3 3 0 0 1 6 0h2a3 3 0 0 1 3 3v2h2v2h-2v2h2v2h-2v2h2v2h-2v2a3 3 0 0 1-3 3h-2a3 3 0 0 1-6 0H7a3 3 0 0 1-3-3v-2H2v-2h2v-2H2v-2h2v-2H2V8h2V6a3 3 0 0 1 3-3h2Zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></div>
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Leitura do BMS</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Estado de Carga (SoC)</td>
+                            <td data-mqtt-value="baterias.soc_pct">—</td>
+                        </tr>
+                        <tr>
+                            <td>Saúde das Células (SoH)</td>
+                            <td data-mqtt-value="baterias.soh_pct">—</td>
+                        </tr>
+                        <tr>
+                            <td>Tensão do banco</td>
+                            <td data-mqtt-value="baterias.tensao_v">—</td>
+                        </tr>
+                        <tr>
+                            <td>Corrente do banco</td>
+                            <td data-mqtt-value="baterias.corrente_a">—</td>
+                        </tr>
+                        <tr>
+                            <td>Temperatura do banco</td>
+                            <td data-mqtt-value="baterias.temperatura_c">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="barra-inferior">
+        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>Todos os direitos reservados</span>
+    </footer>
+    <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+    <script src="../js/mqtt.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

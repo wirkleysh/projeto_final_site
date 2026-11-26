@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMMEE - Geração de Energia</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="logo-area">
+            <span class="status-dot"></span>
+            <span>SMMEE</span>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html">Empresa</a>
+            <a href="supervisorio.html">Supervisório</a>
+            <a href="geracao.html" class="ativo">Geração</a>
+            <a href="baterias.html">Baterias (BESS)</a>
+            <a href="consumo.html">Cargas & Rede</a>
+        </nav>
+        <button id="toggle-tema" class="btn-tema" aria-label="Ativar tema escuro">
+            <span id="icone-tema" class="icone-tema" aria-hidden="true"><svg class="icone-tema-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="icone-tema-noite" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/></svg></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="cabecalho-pagina">
+            <div>
+                <h1 id="t_1">Geração de Energia</h1>
+                <p class="subtitulo">Monitoramento das fontes renováveis e conversão de energia.</p>
+            </div>
+            <div class="seletor-microrrede">
+                <label for="seletor-microrrede">Microrrede</label>
+                <select id="seletor-microrrede">
+                    <option value="01">Microrrede 01</option>
+                    <option value="02">Microrrede 02</option>
+                    <option value="03">Microrrede 03</option>
+                </select>
+            </div>
+            <span class="badge-sistema">Frequência: <span data-mqtt-value="consumo.frequencia_hz">—</span> | Tensão: <span data-mqtt-value="consumo.tensao_v">—</span></span>
+            <span class="mqtt-status" role="status" aria-live="polite" data-status="connecting">Conectando ao broker MQTT…</span>
+        </div>
+
+        <div class="grid-kpi">
+            <div class="card">
+                <div class="card-topo"><span>Geração Renovável</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 13h6l-1 9 11-13h-6l1-7Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.potencia_kw">—</p>
+                <p class="detalhe">Variação em relação à média horária: —</p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Irradiância Solar</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.irradiancia_w_m2">—</p>
+                <p class="detalhe">Temperatura do painel: <span data-mqtt-value="geracao.temperatura_painel_c">—</span></p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Eficiência do Inversor</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM5 16h3V9H5zm5 0h3V4h-3zm5 0h3v-5h-3z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.eficiencia_pct">—</p>
+                <p class="detalhe">Inversor híbrido CC/CA</p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Geração Solar</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v2H3zm0 7h8v2H3zm0 7h18v2H3zm13-8 5 3-5 3v-2h-3v-2h3z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.potencia_solar_kw">—</p>
+                <p class="detalhe">Geração eólica: <span data-mqtt-value="geracao.potencia_eolica_kw">—</span></p>
+            </div>
+        </div>
+
+        <section class="card">
+            <div class="card-topo"><h2>Parâmetros do Sistema de Geração</h2><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM5 16h3V9H5zm5 0h3V4h-3zm5 0h3v-5h-3z"/></svg></div>
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Indicador</th>
+                            <th>Leitura</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fontes renováveis</td>
+                            <td>Geração instantânea</td>
+                            <td data-mqtt-value="geracao.potencia_kw">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Geração solar</td>
+                            <td>Potência</td>
+                            <td data-mqtt-value="geracao.potencia_solar_kw">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Temperatura do painel</td>
+                            <td>Temperatura</td>
+                            <td data-mqtt-value="geracao.temperatura_painel_c">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Inversor híbrido</td>
+                            <td>Eficiência</td>
+                            <td data-mqtt-value="geracao.eficiencia_pct">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Geração eólica</td>
+                            <td>Potência</td>
+                            <td data-mqtt-value="geracao.potencia_eolica_kw">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Sensor solar</td>
+                            <td>Irradiância</td>
+                            <td data-mqtt-value="geracao.irradiancia_w_m2">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Sensor de vento</td>
+                            <td>Velocidade</td>
+                            <td data-mqtt-value="geracao.velocidade_vento_ms">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                        <tr>
+                            <td>Sensor de vento</td>
+                            <td>Velocidade</td>
+                            <td data-mqtt-value="geracao.velocidade_vento_ms">—</td>
+                            <td><span class="tag">—</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="barra-inferior">
+        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>Todos os direitos reservados</span>
+    </footer>
+    <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+    <script src="../js/mqtt.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

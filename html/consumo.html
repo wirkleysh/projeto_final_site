@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMMEE - Cargas e Distribuição</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="logo-area">
+            <span class="status-dot"></span>
+            <span>SMMEE</span>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html">Empresa</a>
+            <a href="supervisorio.html">Supervisório</a>
+            <a href="geracao.html">Geração</a>
+            <a href="baterias.html">Baterias (BESS)</a>
+            <a href="consumo.html" class="ativo">Cargas & Rede</a>
+        </nav>
+        <button id="toggle-tema" class="btn-tema" aria-label="Ativar tema escuro">
+            <span id="icone-tema" class="icone-tema" aria-hidden="true"><svg class="icone-tema-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="icone-tema-noite" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/></svg></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="cabecalho-pagina">
+            <div>
+                <h1 id="t_1">Distribuição de Cargas e Qualidade</h1>
+                <p class="subtitulo">Gerenciamento por prioridade de atendimento e monitoramento trifásico.</p>
+            </div>
+            <div class="seletor-microrrede">
+                <label for="seletor-microrrede">Microrrede</label>
+                <select id="seletor-microrrede">
+                    <option value="01">Microrrede 01</option>
+                    <option value="02">Microrrede 02</option>
+                    <option value="03">Microrrede 03</option>
+                </select>
+            </div>
+            <span class="badge-sistema">Fator de potência: <span data-mqtt-value="consumo.fator_potencia">—</span></span>
+            <span class="mqtt-status" role="status" aria-live="polite" data-status="connecting">Conectando ao broker MQTT…</span>
+        </div>
+
+        <div class="grid-kpi">
+            <div class="card">
+                <div class="card-topo"><span>Demanda Total</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16H3Zm3-3h2v-3H6v3Zm5 0h2v-3h-2v3Zm5 0h2v-3h-2v3Zm0-7h2V8h-2v3Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="consumo.demanda_kw">—</p>
+                <p class="detalhe">Potência consumida pelas cargas locais</p>
+            </div>
+
+            <div class="card">
+                <div class="card-topo"><span>Balanço com a Rede</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v5h2V3a1 1 0 1 1 2 0v5h2V3a1 1 0 1 1 2 0v6a6 6 0 0 1-5 5.9V17a4 4 0 0 1-4 4H6v-2h1a2 2 0 0 0 2-2v-2.1A6 6 0 0 1 4 9V3a1 1 0 0 1 1-1h2Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="consumo.injecao_kw">—</p>
+                <p class="detalhe">Valor positivo indica energia injetada</p>
+            </div>
+
+            <div class="card">
+                <div class="card-topo"><span>Tensão do Barramento</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 13h6l-1 9 11-13h-6l1-7Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="consumo.tensao_v">—</p>
+                <p class="detalhe">Frequência da rede: <span data-mqtt-value="consumo.frequencia_hz">—</span></p>
+            </div>
+        </div>
+
+        <section class="card">
+            <div class="card-topo"><h2>Analisador de Qualidade de Energia (Barramento Trifásico)</h2><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18v2H3zM5 16h3V9H5zm5 0h3V4h-3zm5 0h3v-5h-3z"/></svg></div>
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Parâmetro elétrico</th>
+                            <th>Leitura</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Tensão da rede</td>
+                            <td data-mqtt-value="consumo.tensao_v">—</td>
+                        </tr>
+                        <tr>
+                            <td>Frequência</td>
+                            <td data-mqtt-value="consumo.frequencia_hz">—</td>
+                        </tr>
+                        <tr>
+                            <td>Fator de potência</td>
+                            <td data-mqtt-value="consumo.fator_potencia">—</td>
+                        </tr>
+                        <tr>
+                            <td>Potência importada</td>
+                            <td data-mqtt-value="consumo.importacao_kw">—</td>
+                        </tr>
+                        <tr>
+                            <td>Potência injetada</td>
+                            <td data-mqtt-value="consumo.injecao_kw">—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="barra-inferior">
+        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>Todos os direitos reservados</span>
+    </footer>
+    <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+    <script src="../js/mqtt.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

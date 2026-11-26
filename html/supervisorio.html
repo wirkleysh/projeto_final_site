@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMMEE - Supervisório de Microrredes</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <header class="barra-superior">
+        <div class="logo-area">
+            <span class="status-dot"></span>
+            <span>SMMEE</span>
+        </div>
+        <nav class="menu-nav">
+            <a href="index.html">Empresa</a>
+            <a href="supervisorio.html" class="ativo">Supervisório</a>
+            <a href="geracao.html">Geração</a>
+            <a href="baterias.html">Baterias (BESS)</a>
+            <a href="consumo.html">Cargas & Rede</a>
+        </nav>
+        <button id="toggle-tema" class="btn-tema" aria-label="Ativar tema escuro">
+            <span id="icone-tema" class="icone-tema" aria-hidden="true"><svg class="icone-tema-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="icone-tema-noite" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.6 8.6 0 1 0 11 11Z"/></svg></span>
+        </button>
+    </header>
+
+    <main>
+        <div class="cabecalho-pagina">
+            <div>
+                <h1 id="t_1">Visão Geral da Microrrede</h1>
+                <p class="subtitulo">Unidade Operacional: Campus Engenharia • Modo de operação: —</p>
+            </div>
+            <div class="seletor-microrrede">
+                <label for="seletor-microrrede">Microrrede</label>
+                <select id="seletor-microrrede">
+                    <option value="01">Microrrede 01</option>
+                    <option value="02">Microrrede 02</option>
+                    <option value="03">Microrrede 03</option>
+                </select>
+            </div>
+            <span class="badge-sistema">Frequência: <span data-mqtt-value="consumo.frequencia_hz">—</span> | Tensão Barramento: <span data-mqtt-value="consumo.tensao_v">—</span></span>
+            <span class="mqtt-status" role="status" aria-live="polite" data-status="connecting">Conectando ao broker MQTT…</span>
+        </div>
+
+        <div class="grid-kpi">
+            <div class="card">
+                <div class="card-topo"><span>Geração Instantânea</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 13h6l-1 9 11-13h-6l1-7Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.potencia_kw">—</p>
+                <p class="detalhe">Variação em relação à média horária: —</p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Demanda das Cargas</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l6 4V9l6 4V5h6v16H3Zm3-3h2v-3H6v3Zm5 0h2v-3h-2v3Zm5 0h2v-3h-2v3Zm0-7h2V8h-2v3Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="consumo.demanda_kw">—</p>
+                <p class="detalhe">Fator de Potência: <span data-mqtt-value="consumo.fator_potencia">—</span></p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Estado de Carga (SoC)</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2Zm-2 6v11h10V8H7Zm6 1-4 5h3l-1 3 4-5h-3l1-3Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="baterias.soc_pct">—</p>
+                <p class="detalhe">Autonomia isolada: —</p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Balanço com Concessionária</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v5h2V3a1 1 0 1 1 2 0v5h2V3a1 1 0 1 1 2 0v6a6 6 0 0 1-5 5.9V17a4 4 0 0 1-4 4H6v-2h1a2 2 0 0 0 2-2v-2.1A6 6 0 0 1 4 9V3a1 1 0 0 1 1-1h2Z"/></svg></div>
+                <p class="valor-grande destaque-texto" data-mqtt-value="consumo.injecao_kw">—</p>
+                <p class="detalhe">Status da rede: —</p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Irradiância Solar</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="geracao.irradiancia_w_m2">—</p>
+                <p class="detalhe">Temperatura do painel: <span data-mqtt-value="geracao.temperatura_painel_c">—</span></p>
+            </div>
+            <div class="card">
+                <div class="card-topo"><span>Ambiente</span><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg></div>
+                <p class="valor-grande" data-mqtt-value="ambiente.temperatura_c">—</p>
+                <p class="detalhe">Umidade: <span data-mqtt-value="ambiente.umidade_pct">—</span></p>
+            </div>
+        </div>
+
+        <section class="card">
+            <div class="card-topo"><h2>Histórico da Microrrede</h2><span class="detalhe">Últimas amostras recebidas</span></div>
+            <div class="grade-graficos">
+                <article class="painel-grafico">
+                    <h3>Irradiância</h3>
+                    <div class="area-grafico"><canvas id="grafico-irradiancia" aria-label="Histórico de irradiância solar"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                </article>
+                <article class="painel-grafico">
+                    <h3>Geração solar e eólica</h3>
+                    <div class="area-grafico"><canvas id="grafico-geracao" aria-label="Histórico de geração solar e eólica"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="legenda-grafico"><span>Solar</span><span>Eólica</span></div>
+                </article>
+                <article class="painel-grafico">
+                    <h3>Demanda e injeção na rede</h3>
+                    <div class="area-grafico"><canvas id="grafico-consumo" aria-label="Histórico de demanda e energia injetada"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="legenda-grafico"><span>Demanda</span><span>Injeção</span></div>
+                </article>
+                <article class="painel-grafico">
+                    <h3>Estado de carga da bateria</h3>
+                    <div class="area-grafico"><canvas id="grafico-bateria" aria-label="Histórico do estado de carga da bateria"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-topo"><h2>Topologia de Fluxo Energético em Tempo Real</h2><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12l-2.5-2.5L15 3l5 5-5 5-1.5-1.5L16 9H4V7Zm16 10H8l2.5 2.5L9 21l-5-5 5-5 1.5 1.5L8 15h12v2Z"/></svg></div>
+            <div class="fluxo-container">
+                <div class="no-fluxo">
+                    <strong>Fontes Renováveis</strong>
+                    <p class="destaque-texto" data-mqtt-value="geracao.potencia_kw">—</p>
+                    <small>Solar: <span data-mqtt-value="geracao.potencia_solar_kw">—</span> • Eólica: <span data-mqtt-value="geracao.potencia_eolica_kw">—</span></small>
+                </div>
+                <span class="seta-fluxo">➔</span>
+                <div class="no-fluxo">
+                    <strong>Barramento CC/CA</strong>
+                    <p>Inversor Híbrido</p>
+                    <small>Eficiência: <span data-mqtt-value="geracao.eficiencia_pct">—</span></small>
+                </div>
+                <span class="seta-fluxo">➔</span>
+                <div class="no-fluxo">
+                    <strong>Banco BESS</strong>
+                    <p class="destaque-texto" data-mqtt-value="baterias.soc_pct">—</p>
+                    <small>Estado de carga (SoC)</small>
+                </div>
+                <span class="seta-fluxo">➔</span>
+                <div class="no-fluxo">
+                    <strong>Cargas Locais</strong>
+                    <p data-mqtt-value="consumo.demanda_kw">—</p>
+                    <small>Atendimento às cargas: —</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-topo"><h2>Registro de Eventos do Controlador (PLC)</h2><svg class="icone-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h2a2 2 0 0 1 4 0h2a2 2 0 0 1 2 2v16H6V5a2 2 0 0 1 2-2Zm0 4v2h8V7H8Zm0 4v2h8v-2H8Zm0 4v2h6v-2H8Z"/></svg></div>
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Subsistema</th>
+                            <th>Evento Registrado</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>Aguardando dados do controlador</td>
+                            <td><span class="tag">AGUARDANDO</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="barra-inferior">
+        <span>© 2026 SMMEE - Monitoramento de Microrredes</span>
+        <span>Todos os direitos reservados</span>
+    </footer>
+    <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
+    <script src="../js/mqtt.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>
