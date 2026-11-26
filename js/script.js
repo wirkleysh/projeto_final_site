@@ -14,5 +14,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const eModoEscuroAtual = document.documentElement.classList.toggle('dark-mode');
     btnTema.setAttribute('aria-label', eModoEscuroAtual ? 'Ativar tema claro' : 'Ativar tema escuro');
     localStorage.setItem('temaPref', eModoEscuroAtual ? 'escuro' : 'claro');
+    window.dispatchEvent(new Event('smmee:themechange'));
   });
 });

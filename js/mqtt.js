@@ -260,18 +260,12 @@ function drawChart(canvas, lines) {
   const values = lines.flatMap((line) => samples
     .map((sample) => sample[line.field])
     .filter(Number.isFinite));
-  let minimum = Math.min(...values);
-  let maximum = Math.max(...values);
-  if (minimum === maximum) {
-    const margin = Math.max(Math.abs(minimum) * 0.1, 1);
-    minimum -= margin;
-    maximum += margin;
-  }
+  const minimum = 0;
+  const maximum = Math.max(...values, 1);
 
-  const textColor = getComputedStyle(document.body).color;
   const rootStyle = getComputedStyle(document.documentElement);
+  const textColor = rootStyle.getPropertyValue('--cor-texto-principal').trim();
   const gridColor = rootStyle.getPropertyValue('--cor-borda-suave').trim();
-  const chartBackground = rootStyle.getPropertyValue('--cor-fundo-card').trim();
   context.font = '12px system-ui, sans-serif';
   context.textAlign = 'right';
   context.textBaseline = 'middle';
@@ -332,23 +326,6 @@ function drawChart(canvas, lines) {
       }
     });
     context.stroke();
-
-    context.strokeStyle = lineColor;
-    context.fillStyle = chartBackground;
-    context.lineWidth = 2;
-    const markerStride = Math.max(1, Math.ceil(points.length / 60));
-    points.forEach((point, index) => {
-      if (index % markerStride !== 0 && index !== points.length - 1) {
-        return;
-      }
-
-      const x = xForSample(point.sample);
-      const y = padding.top + ((maximum - point.value) / (maximum - minimum)) * plotHeight;
-      context.beginPath();
-      context.arc(x, y, 3.5, 0, Math.PI * 2);
-      context.fill();
-      context.stroke();
-    });
   });
 }
 
@@ -527,6 +504,7 @@ if (typeof mqtt === 'undefined') {
     });
   }
 
+  window.addEventListener('smmee:themechange', renderCharts);
   window.addEventListener('resize', renderCharts);
   window.setInterval(() => {
     captureChartSample();
