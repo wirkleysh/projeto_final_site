@@ -44,16 +44,29 @@ const chartDefinitions = [
 ];
 
 const CHART_WINDOW_MS = 24 * 60 * 60 * 1000;
-const CHART_SAMPLE_INTERVAL_MS = 60 * 1000;
+const CHART_SAMPLE_INTERVAL_MS = 15 * 1000;
+const CHART_MAX_GAP_MS = 2 * 60 * 1000;
 const CHART_MAX_SAMPLES = CHART_WINDOW_MS / CHART_SAMPLE_INTERVAL_MS + 1;
 const CHART_STORAGE_PREFIX = 'smmee.chartHistory.v1.';
 const CHART_FIELDS = [...new Set(chartDefinitions.flatMap(({ lines }) => lines.map(({ field }) => field)))];
 const chartTimeFormatter = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const chartDetailedTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
 const chartDateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit',
   month: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
+});
+const chartDetailedDateTimeFormatter = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
 });
 const mqttValues = Object.fromEntries(Object.keys(metrics).map((field) => [field, null]));
 const lastAreaMessageAt = Object.fromEntries(gridAreas.map((area) => [area, 0]));
@@ -242,7 +255,7 @@ function drawChart(canvas, lines) {
   const plotWidth = bounds.width - padding.left - padding.right;
   const plotHeight = bounds.height - padding.top - padding.bottom;
   const xForSample = (sample) => (
-    padding.left + ((sample.at - sampleWindowStart) / CHART_WINDOW_MS) * plotWidth
+    padding.left + ((sample.at - sampleWindowStart) / visibleWindowMs) * plotWidth
   );
   const values = lines.flatMap((line) => samples
     .map((sample) => sample[line.field])
@@ -279,15 +292,20 @@ function drawChart(canvas, lines) {
   context.textAlign = 'left';
   context.textBaseline = 'bottom';
   context.fillStyle = textColor;
-  context.fillText(chartDateTimeFormatter.format(new Date(sampleWindowStart)), padding.left, bounds.height - 2);
-  context.textAlign = 'center';
-  context.fillText(
-    chartTimeFormatter.format(new Date(sampleWindowStart + CHART_WINDOW_MS / 2)),
-    padding.left + plotWidth / 2,
-    bounds.height - 2,
-  );
+  const useDetailedTime = visibleWindowMs < 60 * 60 * 1000;
+  const formatDateTime = useDetailedTime ? chartDetailedDateTimeFormatter : chartDateTimeFormatter;
+  const formatTime = useDetailedTime ? chartDetailedTimeFormatter : chartTimeFormatter;
+  context.fillText(formatDateTime.format(new Date(sampleWindowStart)), padding.left, bounds.height - 2);
   context.textAlign = 'right';
-  context.fillText(chartDateTimeFormatter.format(new Date(now)), bounds.width - padding.right, bounds.height - 2);
+  context.fillText(formatDateTime.format(new Date(now)), bounds.width - padding.right, bounds.height - 2);
+  if (!useDetailedTime) {
+    context.textAlign = 'center';
+    context.fillText(
+      formatTime.format(new Date(sampleWindowStart + visibleWindowMs / 2)),
+      padding.left + plotWidth / 2,
+      bounds.height - 2,
+    );
+  }
 
   lines.forEach((line) => {
     const points = samples
@@ -307,7 +325,7 @@ function drawChart(canvas, lines) {
       const x = xForSample(point.sample);
       const y = padding.top + ((maximum - point.value) / (maximum - minimum)) * plotHeight;
       const previousPoint = points[index - 1];
-      if (!previousPoint || point.sample.at - previousPoint.sample.at > CHART_SAMPLE_INTERVAL_MS * 2) {
+      if (!previousPoint || point.sample.at - previousPoint.sample.at > CHART_MAX_GAP_MS) {
         context.moveTo(x, y);
       } else {
         context.lineTo(x, y);
