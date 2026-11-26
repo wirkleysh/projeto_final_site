@@ -373,7 +373,7 @@ main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    min-height: 360px;
+    min-height: 460px;
     padding-bottom: 3.5rem;
 }
 
@@ -392,7 +392,6 @@ main {
     position: relative;
     z-index: 1;
     display: grid;
-    max-width: 62ch;
     gap: 0.8rem;
 }
 
