@@ -187,6 +187,12 @@ function updateTelemetryValue(field, value, config) {
     }
   });
 
+  document.querySelectorAll('[data-mqtt-status]').forEach((element) => {
+    if (element.dataset.mqttStatus === field) {
+      element.textContent = 'Dados atualizados';
+    }
+  });
+
   document.querySelectorAll('[data-mqtt-progress]').forEach((element) => {
     if (element.dataset.mqttProgress === field) {
       element.style.width = `${value}%`;
@@ -209,6 +215,9 @@ function resetTelemetry() {
 
   document.querySelectorAll('[data-mqtt-value]').forEach((element) => {
     element.textContent = '—';
+  });
+  document.querySelectorAll('[data-mqtt-status]').forEach((element) => {
+    element.textContent = 'Aguardando dados';
   });
   document.querySelectorAll('[data-mqtt-progress]').forEach((element) => {
     element.style.width = '0%';

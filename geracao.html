@@ -75,7 +75,7 @@
                             <th>Componente</th>
                             <th>Indicador</th>
                             <th>Leitura</th>
-                            <th>Estado</th>
+                            <th>Status dos dados</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -83,49 +83,43 @@
                             <td>Fontes renováveis</td>
                             <td>Geração instantânea</td>
                             <td data-mqtt-value="geracao.potencia_kw">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.potencia_kw">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Geração solar</td>
                             <td>Potência</td>
                             <td data-mqtt-value="geracao.potencia_solar_kw">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.potencia_solar_kw">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Temperatura do painel</td>
                             <td>Temperatura</td>
                             <td data-mqtt-value="geracao.temperatura_painel_c">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.temperatura_painel_c">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Inversor híbrido</td>
                             <td>Eficiência</td>
                             <td data-mqtt-value="geracao.eficiencia_pct">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.eficiencia_pct">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Geração eólica</td>
                             <td>Potência</td>
                             <td data-mqtt-value="geracao.potencia_eolica_kw">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.potencia_eolica_kw">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Sensor solar</td>
                             <td>Irradiância</td>
                             <td data-mqtt-value="geracao.irradiancia_w_m2">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.irradiancia_w_m2">Aguardando dados</span></td>
                         </tr>
                         <tr>
                             <td>Sensor de vento</td>
                             <td>Velocidade</td>
                             <td data-mqtt-value="geracao.velocidade_vento_ms">—</td>
-                            <td><span class="tag">—</span></td>
-                        </tr>
-                        <tr>
-                            <td>Sensor de vento</td>
-                            <td>Velocidade</td>
-                            <td data-mqtt-value="geracao.velocidade_vento_ms">—</td>
-                            <td><span class="tag">—</span></td>
+                            <td><span class="tag" data-mqtt-status="geracao.velocidade_vento_ms">Aguardando dados</span></td>
                         </tr>
                     </tbody>
                 </table>
