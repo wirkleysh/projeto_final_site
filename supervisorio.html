@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SMMEE - Supervisório de Microrredes</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <header class="barra-superior">
@@ -80,21 +80,21 @@
             <div class="grade-graficos">
                 <article class="painel-grafico">
                     <h3>Irradiância</h3>
-                    <div class="area-grafico"><canvas id="grafico-irradiancia" aria-label="Histórico de irradiância solar"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="area-grafico"><canvas id="grafico-irradiancia" role="img" aria-label="Histórico de irradiância solar"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
                 </article>
                 <article class="painel-grafico">
                     <h3>Geração solar e eólica</h3>
-                    <div class="area-grafico"><canvas id="grafico-geracao" aria-label="Histórico de geração solar e eólica"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="area-grafico"><canvas id="grafico-geracao" role="img" aria-label="Histórico de geração solar e eólica"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
                     <div class="legenda-grafico"><span>Solar</span><span>Eólica</span></div>
                 </article>
                 <article class="painel-grafico">
                     <h3>Demanda e injeção na rede</h3>
-                    <div class="area-grafico"><canvas id="grafico-consumo" aria-label="Histórico de demanda e energia injetada"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="area-grafico"><canvas id="grafico-consumo" role="img" aria-label="Histórico de demanda e energia injetada"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
                     <div class="legenda-grafico"><span>Demanda</span><span>Injeção</span></div>
                 </article>
                 <article class="painel-grafico">
                     <h3>Estado de carga da bateria</h3>
-                    <div class="area-grafico"><canvas id="grafico-bateria" aria-label="Histórico do estado de carga da bateria"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
+                    <div class="area-grafico"><canvas id="grafico-bateria" role="img" aria-label="Histórico do estado de carga da bateria"></canvas><p class="grafico-vazio">Aguardando dados MQTT…</p></div>
                 </article>
             </div>
         </section>
@@ -158,7 +158,7 @@
         <span>Todos os direitos reservados</span>
     </footer>
     <script src="https://unpkg.com/mqtt@5.10.4/dist/mqtt.min.js"></script>
-    <script src="../js/mqtt.js"></script>
-    <script src="../js/script.js"></script>
+    <script src="js/mqtt.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
