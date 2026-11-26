@@ -46,6 +46,7 @@ const chartDefinitions = [
 const CHART_WINDOW_MS = 24 * 60 * 60 * 1000;
 const CHART_SAMPLE_INTERVAL_MS = 15 * 1000;
 const CHART_MAX_GAP_MS = 2 * 60 * 1000;
+const CHART_MARKER_SPACING_PX = 28;
 const CHART_MAX_SAMPLES = CHART_WINDOW_MS / CHART_SAMPLE_INTERVAL_MS + 1;
 const CHART_STORAGE_PREFIX = 'smmee.chartHistory.v1.';
 const CHART_FIELDS = [...new Set(chartDefinitions.flatMap(({ lines }) => lines.map(({ field }) => field)))];
@@ -266,6 +267,7 @@ function drawChart(canvas, lines) {
   const rootStyle = getComputedStyle(document.documentElement);
   const textColor = rootStyle.getPropertyValue('--cor-texto-principal').trim();
   const gridColor = rootStyle.getPropertyValue('--cor-borda-suave').trim();
+  const chartBackground = rootStyle.getPropertyValue('--cor-fundo-card').trim();
   context.font = '12px system-ui, sans-serif';
   context.textAlign = 'right';
   context.textBaseline = 'middle';
@@ -326,6 +328,26 @@ function drawChart(canvas, lines) {
       }
     });
     context.stroke();
+
+    const maxMarkerCount = Math.max(2, Math.floor(plotWidth / CHART_MARKER_SPACING_PX));
+    const markerStride = points.length > maxMarkerCount
+      ? Math.ceil((points.length - 1) / (maxMarkerCount - 1))
+      : 1;
+    points.forEach((point, index) => {
+      if (index % markerStride !== 0 && index !== points.length - 1) {
+        return;
+      }
+
+      const x = xForSample(point.sample);
+      const y = padding.top + ((maximum - point.value) / (maximum - minimum)) * plotHeight;
+      context.beginPath();
+      context.arc(x, y, 3.5, 0, Math.PI * 2);
+      context.fillStyle = chartBackground;
+      context.fill();
+      context.strokeStyle = lineColor;
+      context.lineWidth = 2;
+      context.stroke();
+    });
   });
 }
 
