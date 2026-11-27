@@ -170,16 +170,16 @@ body {
     color: var(--cor-icone-tema);
 }
 
-.icone-tema-noite {
-    display: none !important;
+.icone-tema .icone-tema-noite {
+    display: none;
 }
 
 .dark-mode .icone-tema-dia {
     display: none;
 }
 
-.dark-mode .icone-tema-noite {
-    display: block !important;
+.dark-mode .icone-tema .icone-tema-noite {
+    display: block;
 }
 
 .btn-tema:hover {
